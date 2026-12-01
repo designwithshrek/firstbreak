@@ -7,19 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;800&display=swap" rel="stylesheet">
-<script>
-/* Theme: saved choice (light/dark/auto); auto follows the viewer's data-theme, then the OS */
-(function(){
-  const root=document.documentElement;
-  const pick=()=>{let m="auto";try{m=localStorage.getItem("mtechTheme")||"auto"}catch(e){}
-    const vt=root.getAttribute("data-theme");
-    const dark=m==="dark"||(m==="auto"&&(vt?vt==="dark":matchMedia("(prefers-color-scheme: dark)").matches));
-    root.classList.toggle("dark",dark);root.style.colorScheme=dark?"dark":"light";return m};
-  window.__applyTheme=pick;pick();
-  new MutationObserver(pick).observe(root,{attributes:true,attributeFilter:["data-theme"]});
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change",pick);
-})();
-</script>
+<script>document.documentElement.classList.remove("dark");document.documentElement.style.colorScheme="light";</script>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
 tailwind.config={darkMode:"class",theme:{extend:{fontFamily:{sans:["Roboto","system-ui","sans-serif"],display:["Roboto Slab","Georgia","serif"]},
@@ -52,13 +40,7 @@ select.sel,.filters select{-webkit-appearance:none;appearance:none;padding-right
         <h1 class="font-display text-[40px] sm:text-[60px] leading-[1.05] font-extrabold text-[#1c1c28] dark:text-white">First<span class="text-brand-500">Break.</span></h1>
         <p class="mt-3 text-lg text-slate-600 dark:text-slate-300">AI jobs, internships &amp; government openings in Hyderabad.</p>
       </div>
-      <div class="flex items-center gap-1 rounded-full border border-slate-200 dark:border-slate-700 p-1" role="group" aria-label="Colour theme">
-        <template x-for="t in [['light','Light'],['dark','Dark'],['auto','Auto']]" :key="t[0]">
-          <button type="button" @click="setTheme(t[0])" :aria-pressed="theme===t[0]"
-            class="px-3 h-9 rounded-full text-sm font-medium transition"
-            :class="theme===t[0]?'bg-slate-900 text-white dark:bg-white dark:text-slate-900':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" x-text="t[1]"></button>
-        </template>
-      </div>
+
     </div>
     <div class="mt-6 flex flex-wrap items-center gap-3">
       <label for="snap" class="text-sm leading-none text-slate-500 dark:text-slate-400">Showing the check from</label>
@@ -260,7 +242,7 @@ document.addEventListener("alpine:init",()=>{
     quicks:[{k:"avail",l:"Available"},{k:"soon",l:"Closing soon"},{k:"new",l:"New"},{k:"gone",l:"Closed / not for M.Tech"},{k:"all",l:"All"}],
     fields:[["qualification","Qualification"],["experience","Experience"],["eligibility","Eligibility details"],["skills","Skills needed"],["monthlyPay","Pay per month (approx.)"],["annualPay","Pay as listed"],["workMode","Work mode"],["time","Time"],["venue","Where to apply"],["notes","Notes"]],
 
-    setTheme(t){this.theme=t;try{localStorage.setItem("mtechTheme",t)}catch(e){}window.__applyTheme()},
+    
     persist(){try{localStorage.setItem("mtechJobsUI",JSON.stringify({quick:this.quick,q:this.q,kind:this.kind,mode:this.mode,sort:this.sort,mt:this.mt}))}catch(e){}},
     reset(){this.quick="avail";this.q="";this.kind="All";this.mode="";this.sort="due";this.mt=false;this.persist()},
     fmt(iso){const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})},
