@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>FirstBreak – AI jobs in Hyderabad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@600;800&display=swap" rel="stylesheet">
+<script>(function(){var t="light";try{t=localStorage.getItem("fbTheme")||"light"}catch(e){}if(t!=="dark")t="light";var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;window.__fbTheme=t})();</script>
+
+<style>
+/*__CSS__*/
+/* VOICE work: a weekly placement board a teacher shares with students
+   IDEA a deadline board: what is open, what closes first, what to skip
+   PICTURE "Deadlines" runway, one bar per dated opening, red when near
+   COLOUR white or near-black ground, prussian blue lead, red for urgency
+   TYPE Literata titles + Inter text
+   LAYOUT header with check date + theme; figures; runway; quick tabs + filters; card grid; detail drawer */
+[x-cloak]{display:none!important}
+html{scroll-padding-top:90px}
+body{overflow-x:clip}
+.bar{transition:width .6s ease}
+select.sel,.filters select{-webkit-appearance:none;appearance:none;padding-right:2.6rem;background-repeat:no-repeat;background-position:right .85rem center;background-size:14px 14px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")}
+.dark select.sel,.dark .filters select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
+</head>
+<body class="bg-[#fafafc] text-[#212529] dark:bg-[#0d1117] dark:text-slate-100 font-sans antialiased" x-data="board" x-init="start()" @keydown.escape.window="open=null;legend=false">
+
+<!-- Header -->
+<header class="border-b border-slate-200 dark:border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="max-w-2xl">
+        <h1 class="font-display text-[40px] sm:text-[60px] leading-[1.05] font-extrabold text-[#1c1c28] dark:text-white">First<span class="text-brand-500">Break.</span></h1>
+        <p class="mt-3 text-lg text-slate-600 dark:text-slate-300">AI jobs, internships &amp; government openings in Hyderabad.</p>
+      </div>
+      <div class="flex items-center gap-1 rounded-full border border-slate-300 dark:border-slate-700 p-1" role="group" aria-label="Colour theme">
+        <button type="button" @click="setTheme('light')" :aria-pressed="theme==='light'" class="px-4 h-9 rounded-full text-sm font-medium transition" :class="theme==='light'?'bg-[#1c1c28] text-white':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">Light</button>
+        <button type="button" @click="setTheme('dark')" :aria-pressed="theme==='dark'" class="px-4 h-9 rounded-full text-sm font-medium transition" :class="theme==='dark'?'bg-white text-slate-900':'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'">Dark</button>
+      </div>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <label for="snap" class="text-sm leading-none text-slate-500 dark:text-slate-400">Showing the check from</label>
+      <select id="snap" x-model="curDate" @change="pickSnap()" class="sel h-11 min-w-[15rem] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3 text-base leading-none focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <template x-if="!snaps.length"><option value="">Loading…</option></template>
+        <template x-for="(s,i) in snaps" :key="s.date"><option :value="s.date" x-text="fmt(s.date)+(i===0?' (latest)':'')"></option></template>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6">
+  <!-- Figures -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 py-6" aria-live="polite">
+    <template x-for="f in figs" :key="f.k">
+      <button type="button" @click="quick=f.k;scrollToList()" class="text-left rounded-xl border border-slate-200 dark:border-slate-800 p-4 hover:border-brand-500 transition focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <div class="font-display text-3xl sm:text-4xl font-semibold tabular-nums" :class="f.k==='soon'&&f.n?'text-red-600 dark:text-red-400':''" x-text="f.n"></div>
+        <div class="text-sm text-slate-500 dark:text-slate-400" x-text="f.l"></div>
+      </button>
+    </template>
+  </section>
+
+  <!-- Deadlines runway -->
+  <section class="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 sm:p-6" aria-labelledby="dl">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <h2 id="dl" class="font-display text-xl font-semibold">Deadlines coming up</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Tap a row to see the details.</p>
+    </div>
+    <div class="space-y-2">
+      <template x-for="o in runway" :key="o.id">
+        <button type="button" @click="open=o.it" class="w-full grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4.5rem] sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_5.5rem] gap-3 items-center text-left group rounded-lg px-1 py-1 hover:bg-white dark:hover:bg-slate-800/60 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <span class="min-w-0"><span class="block text-sm font-medium truncate" x-text="o.it.company"></span><span class="block text-xs text-slate-500 dark:text-slate-400 truncate" x-text="o.it.role"></span></span>
+          <span class="relative h-4 rounded bg-slate-200 dark:bg-slate-800"><span class="bar absolute inset-y-0 left-0 rounded" :class="o.d<=3?'bg-red-600 dark:bg-red-500':'bg-brand-700 dark:bg-brand-500'" :style="'width:'+o.w+'%'"></span></span>
+          <span class="text-sm text-right tabular-nums whitespace-nowrap" :class="o.d<=3?'text-red-600 dark:text-red-400 font-semibold':''" x-text="o.d===0?'today':o.d+(o.d===1?' day':' days')"></span>
+        </button>
+      </template>
+      <p x-show="loaded && !runway.length" class="text-sm text-slate-500">No open item has a fixed last date in this check.</p>
+    </div>
+    <p x-show="undated" class="mt-4 text-sm text-slate-500 dark:text-slate-400" x-text="'Plus '+undated+' open item'+(undated>1?'s':'')+' with no fixed last date. These can close without notice, so apply early.'"></p>
+  </section>
+
+  <!-- Controls -->
+  <section id="list" class="sticky top-0 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 mt-8 py-3 bg-[#fafafc]/90 dark:bg-[#0d1117]/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="flex flex-wrap gap-2 items-center">
+      <div class="flex gap-1 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 overflow-x-auto" role="tablist" aria-label="Quick view">
+        <template x-for="q in quicks" :key="q.k">
+          <button type="button" role="tab" :aria-selected="quick===q.k" @click="quick=q.k;persist()"
+            class="whitespace-nowrap px-3 h-9 rounded-lg text-sm font-medium transition"
+            :class="quick===q.k?'bg-white dark:bg-slate-700 shadow-sm':'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
+            <span x-text="q.l"></span> <span class="tabular-nums text-slate-400" x-text="count(q.k)"></span>
+          </button>
+        </template>
+      </div>
+      <div class="relative flex-1 min-w-[12rem]">
+        <input type="search" x-model.debounce.150ms="q" @input="persist()" placeholder="Search company, role or skill" aria-label="Search"
+          class="w-full h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-3 pr-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500">
+      </div>
+      <button type="button" @click="showF=!showF" :aria-expanded="showF" class="h-11 px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
+        Filters<span x-show="activeFilters" class="ml-1 rounded-full bg-brand-700 text-white text-xs px-1.5" x-text="activeFilters"></span>
+      </button>
+    </div>
+    <div x-show="showF" x-cloak x-transition class="filters mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <label class="text-sm"><span class="block mb-1 text-slate-500 dark:text-slate-400">Type</span>
+        <select x-model="kind" @change="persist()" class="w-full h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base"><template x-for="k in kinds" :key="k"><option :value="k" x-text="k==='All'?'All types':k"></option></template></select></label>
+      <label class="text-sm"><span class="block mb-1 text-slate-500 dark:text-slate-400">Work mode</span>
+        <select x-model="mode" @change="persist()" class="w-full h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base"><option value="">Any</option><option value="onsite">On-site / office</option><option value="hybrid">Hybrid</option><option value="remote">Remote / online</option></select></label>
+      <label class="text-sm"><span class="block mb-1 text-slate-500 dark:text-slate-400">Sort by</span>
+        <select x-model="sort" @change="persist()" class="w-full h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base"><option value="due">Last date (soonest first)</option><option value="new">New first</option><option value="co">Company A–Z</option></select></label>
+      <div class="flex flex-col justify-end gap-1">
+        <label class="flex items-center gap-2 text-sm h-8"><input type="checkbox" x-model="mt" @change="persist()" class="w-4 h-4 accent-brand-700"> M.Tech mentioned by name</label>
+        <button type="button" @click="reset()" class="self-start text-sm font-medium text-crimson dark:text-crimson-light underline underline-offset-4 h-8">Clear all filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <div class="flex flex-wrap items-center justify-between gap-2 py-4">
+    <p class="text-sm text-slate-500 dark:text-slate-400" x-text="loaded?('Showing '+list.length+' of '+items.length):''"></p>
+    <button type="button" @click="copy()" x-show="list.length" class="h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800" x-text="copied||'Copy this list'"></button>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-16">
+    <template x-for="it in list" :key="it._id">
+      <article @click="open=it" @keydown.enter="open=it" tabindex="0" role="button" :aria-label="it.company+', '+it.role" :style="'border-top-color:'+(K[it.kind]||'#e9ecef')"
+        class="group flex flex-col gap-3 rounded-2xl border-t-[6px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 cursor-pointer hover:border-brand-500 hover:shadow-md dark:hover:border-brand-500 transition focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="S[it.status]?.cls||S.Unverified.cls" x-text="S[it.status]?.label||it.status"></span>
+          <span class="rounded-md px-2 py-0.5 text-xs font-medium text-[#1c1c28]" :style="'background:'+(K[it.kind]||'#e9ecef')" x-text="it.kind"></span>
+          <span x-show="it.isNew" class="text-[11px] font-bold tracking-wide text-brand-700 dark:text-brand-100 border border-brand-500 rounded px-1.5">NEW</span>
+        </div>
+        <div>
+          <p class="text-sm text-slate-500 dark:text-slate-400" x-text="it.company"></p>
+          <h3 class="font-display text-lg leading-snug font-semibold group-hover:text-brand-700 dark:group-hover:text-brand-100" x-text="it.role"></h3>
+        </div>
+        <p class="text-sm" :class="dueHot(it)?'text-red-600 dark:text-red-400 font-semibold':'text-slate-700 dark:text-slate-300'" x-text="dueText(it)"></p>
+        <dl class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+          <dt class="text-slate-500 dark:text-slate-400">Qualification</dt><dd class="line-clamp-2" x-text="it.qualification"></dd>
+          <dt class="text-slate-500 dark:text-slate-400">Experience</dt><dd class="line-clamp-1" x-text="it.experience"></dd>
+          <dt class="text-slate-500 dark:text-slate-400">Pay / month</dt><dd x-text="it.monthlyPay"></dd>
+          <dt class="text-slate-500 dark:text-slate-400">Work mode</dt><dd class="line-clamp-1" x-text="it.workMode"></dd>
+        </dl>
+        <p class="mt-auto pt-2 text-sm font-medium text-crimson dark:text-crimson-light">View details →</p>
+      </article>
+    </template>
+    <div x-show="loaded && !list.length" class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+      <p class="font-medium">Nothing matches these filters.</p>
+      <button type="button" @click="reset()" class="mt-3 h-10 px-4 rounded-lg bg-brand-700 text-white text-sm font-medium">Clear filters</button>
+    </div>
+    <div x-show="!loaded" class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500" x-text="msg"></div>
+  </div>
+</main>
+
+<footer class="border-t border-slate-200 dark:border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid gap-4 text-sm text-slate-600 dark:text-slate-400">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p>Updated every Tuesday for M.Tech AI / AI&amp;ML / AI&amp;DS students and graduates. Each update lists everything still open.</p>
+      <button type="button" @click="legend=true" class="h-10 font-medium text-crimson dark:text-crimson-light underline underline-offset-4">What does each status mean?</button>
+    </div>
+    <p class="max-w-4xl"><strong class="text-slate-800 dark:text-slate-200">Disclaimer.</strong> Listings are gathered from publicly available sources and summarised in our own words for information only. Details can change or be wrong, so always confirm on the official page linked with each listing before applying. FirstBreak is not affiliated with, endorsed by, or acting for any employer or job site named here; names are used only to identify the opening. We never charge candidates any fee, and genuine private employers don't either &mdash; government notifications may list an official application fee. Company and organisation names belong to their owners.</p>
+    <p>Spotted a mistake, or want a listing corrected or removed? <a class="font-medium text-crimson dark:text-crimson-light underline underline-offset-4" href="https://github.com/designwithshrek/firstbreak/issues/new?title=Correction%20or%20removal%20request" target="_blank" rel="noopener">Send a correction or removal request</a> &mdash; we act on requests within a week.</p>
+  </div>
+</footer>
+
+<!-- Status guide slide panel -->
+<div x-show="legend" x-cloak class="fixed inset-0 z-40" aria-modal="true" role="dialog" aria-labelledby="lg">
+  <div class="absolute inset-0 bg-slate-900/50" @click="legend=false" x-transition.opacity></div>
+  <aside x-show="legend" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-6 sm:translate-y-0 sm:translate-x-6 opacity-0" x-transition:enter-end="translate-x-0 translate-y-0 opacity-100"
+    class="absolute inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[460px] max-h-[92vh] sm:max-h-none overflow-y-auto rounded-t-2xl sm:rounded-none bg-white dark:bg-[#11161d] shadow-2xl p-6">
+    <div class="flex items-start justify-between gap-3">
+      <h2 id="lg" class="font-display text-2xl font-semibold">What each status means</h2>
+      <button type="button" @click="legend=false" class="h-10 w-10 -mt-1 -mr-2 rounded-full text-2xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close">×</button>
+    </div>
+    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Every opening is re-checked each Tuesday and given one of these labels.</p>
+    <dl class="mt-5 divide-y divide-slate-200 dark:divide-slate-800">
+      <template x-for="s in statusList" :key="s">
+        <div class="py-4 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-4 items-start">
+          <dt><span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap" :class="S[s].cls" x-text="S[s].label"></span></dt>
+          <dd class="text-sm text-slate-700 dark:text-slate-300" x-text="S[s].help"></dd>
+        </div>
+      </template>
+    </dl>
+  </aside>
+</div>
+
+<!-- Detail drawer -->
+<div x-show="open" x-cloak class="fixed inset-0 z-40" aria-modal="true" role="dialog">
+  <div class="absolute inset-0 bg-slate-900/50" @click="open=null" x-transition.opacity></div>
+  <aside x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="translate-y-6 sm:translate-y-0 sm:translate-x-6 opacity-0" x-transition:enter-end="translate-x-0 translate-y-0 opacity-100"
+    class="absolute inset-x-0 bottom-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[520px] max-h-[92vh] sm:max-h-none overflow-y-auto rounded-t-2xl sm:rounded-none bg-white dark:bg-[#11161d] shadow-2xl p-6">
+    <template x-if="open">
+      <div>
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="S[open.status]?.cls||S.Unverified.cls" x-text="S[open.status]?.label||open.status"></span>
+            <span class="rounded-md px-2 py-0.5 text-xs font-medium text-[#1c1c28]" :style="'background:'+(K[open.kind]||'#e9ecef')" x-text="open.kind"></span>
+            <span x-show="open.isNew" class="text-[11px] font-bold text-brand-700 dark:text-brand-100 border border-brand-500 rounded px-1.5">NEW</span>
+          </div>
+          <button type="button" @click="open=null" class="h-10 w-10 -mt-2 -mr-2 rounded-full text-2xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close">×</button>
+        </div>
+        <p class="mt-3 text-sm text-slate-500 dark:text-slate-400" x-text="open.company"></p>
+        <h2 class="font-display text-2xl font-semibold leading-tight" x-text="open.role"></h2>
+        <p class="mt-2 text-sm" :class="dueHot(open)?'text-red-600 dark:text-red-400 font-semibold':''" x-text="dueText(open)"></p>
+        <p x-show="S[open.status]" class="mt-3 text-sm rounded-lg bg-slate-50 dark:bg-slate-900 p-3 text-slate-600 dark:text-slate-300" x-text="S[open.status]?.help"></p>
+        <template x-if="safe(open.link)">
+          <a :href="open.link" target="_blank" rel="noopener" class="mt-4 inline-flex items-center justify-center h-11 px-5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold" x-text="'Apply / view on '+(open.linkLabel||'listing')+' →'"></a>
+        </template>
+        <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+          <template x-for="f in fields" :key="f[0]">
+            <div x-show="open[f[0]] && open[f[0]]!=='Not stated'" class="py-3 grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3">
+              <dt class="text-slate-500 dark:text-slate-400" x-text="f[1]"></dt><dd class="break-words" x-text="open[f[0]]"></dd>
+            </div>
+          </template>
+        </dl>
+      </div>
+    </template>
+  </aside>
+</div>
+
+<script>
+document.addEventListener("alpine:init",()=>{
+  const S={
+    "Open":{label:"Open",help:"Accepting applications, and the last date is more than 3 days away.",cls:"bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"},
+    "Closing soon":{label:"Closing soon",help:"The last date is within 3 days. Apply now.",cls:"bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300"},
+    "Extended":{label:"Deadline extended",help:"Still open. The company moved the last date later.",cls:"bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300"},
+    "Unverified":{label:"Needs checking",help:"Looks open, but we could not confirm it is current (no posting date, old advert or unofficial page). Check the company's own site first.",cls:"bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"},
+    "Closed":{label:"Closed",help:"The last date has passed or applications have closed.",cls:"bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"},
+    "Removed":{label:"Listing removed",help:"The job page no longer exists.",cls:"bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"},
+    "Not eligible":{label:"Not for M.Tech",help:"M.Tech students cannot apply: the employer only accepts other degrees (for example B.Tech only). Shown so nobody applies by mistake.",cls:"bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300"},
+    "Invalid / suspicious":{label:"Suspicious",help:"Asks for a fee, looks like resume collecting, or the details don't add up. Avoid.",cls:"bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300"}
+  };
+  const AVAIL=["Open","Closing soon","Extended","Unverified"];
+  const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+  const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+  const diff=(a,b)=>Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+  let saved={};try{saved=JSON.parse(localStorage.getItem("mtechJobsUI")||"{}")}catch(e){}
+
+  Alpine.data("board",()=>({
+    S,statusList:Object.keys(S),K:{"Government":"#b2ccff","Job":"#ffd1dc","Internship":"#ffecb3","Research":"#ffdab9","Off-campus drive":"#c8f0dc","Walk-in":"#e3d7ff","Hackathon":"#fcd5ec"},snaps:[],curDate:"",cur:null,loaded:false,msg:"Loading openings…",
+    theme:window.__fbTheme||"light",
+    setTheme(t){this.theme=t;try{localStorage.setItem("fbTheme",t)}catch(e){}const r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t},
+    legend:false,showF:false,open:null,copied:"",
+    quick:saved.quick||"avail",q:saved.q||"",kind:saved.kind||"All",mode:saved.mode||"",sort:saved.sort||"due",mt:!!saved.mt,
+    kinds:["All","Government","Job","Internship","Off-campus drive","Walk-in","Research","Hackathon"],
+    quicks:[{k:"avail",l:"Available"},{k:"soon",l:"Closing soon"},{k:"new",l:"New"},{k:"gone",l:"Closed / not for M.Tech"},{k:"all",l:"All"}],
+    fields:[["qualification","Qualification"],["experience","Experience"],["eligibility","Eligibility details"],["skills","Skills needed"],["monthlyPay","Pay per month (approx.)"],["annualPay","Pay as listed"],["workMode","Work mode"],["time","Time"],["venue","Where to apply"],["notes","Notes"]],
+
+    
+    persist(){try{localStorage.setItem("mtechJobsUI",JSON.stringify({quick:this.quick,q:this.q,kind:this.kind,mode:this.mode,sort:this.sort,mt:this.mt}))}catch(e){}},
+    reset(){this.quick="avail";this.q="";this.kind="All";this.mode="";this.sort="due";this.mt=false;this.persist()},
+    fmt(iso){const d=new Date(iso+"T00:00:00");return isNaN(d)?iso:d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"})},
+    safe(u){return /^https:\/\//.test(u||"")},
+    get items(){return (this.cur&&Array.isArray(this.cur.items)?this.cur.items:[]).map((it,i)=>Object.assign({_id:i},it))},
+    days(it){return isD(it.lastDate)?diff(todayISO(),it.lastDate):null},
+    dueHot(it){const d=this.days(it);return d!==null&&d>=0&&d<=3&&AVAIL.includes(it.status)},
+    dueText(it){if(!isD(it.lastDate))return "Last date: "+(it.lastDate||"not stated");const d=this.days(it);
+      return "Last date: "+this.fmt(it.lastDate)+(d<0?" · passed":d===0?" · today":" · "+d+(d===1?" day":" days")+" left")},
+    inQuick(it,k){const d=this.days(it);
+      if(k==="avail")return AVAIL.includes(it.status);
+      if(k==="soon")return AVAIL.includes(it.status)&&(it.status==="Closing soon"||(d!==null&&d>=0&&d<=7));
+      if(k==="new")return !!it.isNew&&AVAIL.includes(it.status);
+      if(k==="gone")return !AVAIL.includes(it.status);return true},
+    count(k){return this.items.filter(it=>this.inQuick(it,k)).length},
+    get activeFilters(){return (this.kind!=="All")+(!!this.mode)+(this.mt)+(this.sort!=="due")},
+    get list(){const q=this.q.trim().toLowerCase();
+      let l=this.items.filter(it=>{
+        if(!this.inQuick(it,this.quick))return false;
+        if(this.kind!=="All"&&it.kind!==this.kind)return false;
+        if(this.mt&&!/m\.?\s?tech|\bm\.e\b|master/i.test((it.qualification||"")+" "+(it.eligibility||"")))return false;
+        if(this.mode){const m=(it.workMode||"").toLowerCase();
+          if(this.mode==="hybrid"&&!m.includes("hybrid"))return false;
+          if(this.mode==="remote"&&!/remote|online/.test(m))return false;
+          if(this.mode==="onsite"&&!/on-?site|office|in person/.test(m))return false}
+        return !q||[it.company,it.role,it.skills,it.notes,it.kind,it.qualification].join(" ").toLowerCase().includes(q)});
+      const dv=it=>isD(it.lastDate)?it.lastDate:"9999";
+      if(this.sort==="co")l.sort((a,b)=>String(a.company).localeCompare(String(b.company)));
+      else if(this.sort==="new")l.sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0)||dv(a).localeCompare(dv(b)));
+      else l.sort((a,b)=>dv(a).localeCompare(dv(b)));return l},
+    get figs(){return [{k:"avail",n:this.count("avail"),l:"available now"},{k:"soon",n:this.count("soon"),l:"close within 7 days"},{k:"new",n:this.count("new"),l:"new in this check"},{k:"gone",n:this.count("gone"),l:"closed or not for M.Tech"}]},
+    get runway(){const r=this.items.filter(it=>AVAIL.includes(it.status)&&isD(it.lastDate)&&this.days(it)>=0).map(it=>({id:it._id,it,d:this.days(it)})).sort((a,b)=>a.d-b.d);
+      const mx=Math.max(14,...r.map(o=>o.d));r.forEach(o=>o.w=Math.max(2,o.d/mx*100));return r},
+    get undated(){return this.items.filter(it=>AVAIL.includes(it.status)&&!isD(it.lastDate)).length},
+    scrollToList(){this.persist();document.getElementById("list").scrollIntoView({behavior:"smooth"})},
+    pickSnap(){this.cur=this.snaps.find(s=>s.date===this.curDate)||this.cur},
+    async copy(){const t=this.list.map(it=>`• ${it.company} – ${it.role} [${S[it.status]?.label||it.status}] · ${isD(it.lastDate)?"Last date "+this.fmt(it.lastDate):"No fixed last date"}${this.safe(it.link)?"\n  "+it.link:""}`).join("\n");
+      try{await navigator.clipboard.writeText("M.Tech AI openings, Hyderabad"+(this.cur?" (checked "+this.fmt(this.cur.date)+")":"")+"\n"+t);this.copied="Copied ✓"}catch(e){this.copied="Copy blocked"}
+      setTimeout(()=>this.copied="",1800)},
+    async start(){
+      try{
+        const onSite=!/claude|claudeusercontent|anthropic/i.test(location.hostname);
+        const src=onSite?"https://raw.githubusercontent.com/designwithshrek/firstbreak/main/data.json":"data.json";
+        const r=await fetch(src+"?t="+Date.now(),{cache:"no-store"});
+        if(!r.ok)throw new Error(r.status);
+        const raw=await r.json();
+        this.snaps=(Array.isArray(raw)?raw:[]).filter(d=>d&&isD(d.date)&&Array.isArray(d.items)).sort((a,b)=>b.date.localeCompare(a.date));
+        this.cur=this.snaps[0]||null;this.curDate=this.cur?this.cur.date:"";
+        this.loaded=!!this.cur;if(!this.cur)this.msg="No checks saved yet. The Tuesday update will add the first list here.";
+      }catch(e){this.msg="The list could not be loaded right now. Please refresh the page in a minute."}
+    }
+  }));
+});
+</script>
+<script>/*__ALPINE__*/</script>
+</body>
+</html>
